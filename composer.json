@@ -1,0 +1,41 @@
+{
+    "name": "rugatech/dearth",
+    "description": "RTK Chemical Inventory Program",
+    "type": "project",
+    "version": "1.0.0",
+    "require": {
+        "php": "^8.4",
+        "ext-pdo": "*",
+        "ext-pdo_mysql": "*",
+        "ext-curl": "*",
+        "ext-openssl": "*",
+        "ext-mbstring": "*",
+        "ext-fileinfo": "*"
+    },
+    "autoload": {
+        "psr-4": {
+            "Rugatech\\Dearth\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Rugatech\\Dearth\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "sort-packages": true
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true,
+    "authors": [
+        {
+            "name": "Nick Taylor",
+            "email": "nick@rugatech.com"
+        }
+    ],
+    "require-dev": {
+        "php-parallel-lint/php-parallel-lint": "^1.4",
+        "phpunit/phpunit": "^13.5"
+    }
+}
