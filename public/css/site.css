@@ -1,0 +1,25 @@
+﻿:root {
+    --dynamic-blue: #12354a;
+    --dynamic-teal: #007d85;
+}
+body { background: #f4f6f7; color: #243747; }
+.brand { min-width: 0; display: block; }
+.brand-logo { display: block; width: 340px; max-width: 100%; height: auto; }
+.hero { background: var(--dynamic-blue); color: white; }
+.accent { width: 48px; height: 4px; background: #59c6c5; }
+.hero-copy { color: #d5e3e9; max-width: 32rem; }
+.service-list { border-top: 1px solid #ffffff30; }
+.service-list li { padding: .8rem 0; border-bottom: 1px solid #ffffff30; }
+.login-card { max-width: 440px; width: 100%; }
+.btn-primary {
+    --bs-btn-bg: var(--dynamic-teal);
+    --bs-btn-border-color: var(--dynamic-teal);
+    --bs-btn-hover-bg: #00646b;
+    --bs-btn-hover-border-color: #00646b;
+    --bs-btn-active-bg: #00565c;
+    --bs-btn-active-border-color: #00565c;
+}
+.support-link { color: #00696f; }
+.form-control:focus { border-color: var(--dynamic-teal); box-shadow: 0 0 0 .25rem #007d8525; }
+.form-check-input:checked { background-color: var(--dynamic-teal); border-color: var(--dynamic-teal); }
+@media (min-width: 992px) { .hero { min-height: 650px; } }
