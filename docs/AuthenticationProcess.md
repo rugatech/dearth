@@ -73,7 +73,17 @@
 
 - Enforce authorization on the server for every protected request.
 - Retrieve the current role using users.role and roles.pkey.
+- Restrict public/users.php to authenticated users with users.role = 1.
+- Display the Users navigation link only to users with users.role = 1.
+- Restrict public/roles.php and its navigation link to authenticated
+  users with users.role = 1.
+- Restrict public/edit_role.php to authenticated users with users.role = 1.
 - Use the permissions defined in roles.permissions.
+- Store permission assignments as a JSON array of permissions.pkey values.
+- Display all active permissions in the role editor directly from the
+  permissions table. Permission checkboxes are initially unchecked.
+- Save only the role name and description until permission assignment
+  editing is requested.
 - Validate the permission structure before granting access.
 - Deny access when a required permission is absent or invalid.
 - Confirm the permission structure and rules before implementing

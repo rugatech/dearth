@@ -65,3 +65,14 @@ CREATE TABLE `users` (
   CONSTRAINT `users_organization_foreign` FOREIGN KEY (`organization`) REFERENCES `organizations` (`pkey`),
   CONSTRAINT `users_role_foreign` FOREIGN KEY (`role`) REFERENCES `roles` (`pkey`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE `permissions` (
+  `pkey` int unsigned NOT NULL,
+  `short_description` varchar(50) NOT NULL,
+  `description` varchar(255) DEFAULT NULL,
+  `location` varchar(7) DEFAULT NULL,
+  `updated_by` varchar(25) NOT NULL,
+  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `deleted_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`pkey`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

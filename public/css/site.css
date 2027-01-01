@@ -1,4 +1,4 @@
-﻿:root {
+:root {
     --dynamic-blue: #12354a;
     --dynamic-teal: #007d85;
 }
@@ -20,6 +20,61 @@ body { background: #f4f6f7; color: #243747; }
     --bs-btn-active-border-color: #00565c;
 }
 .support-link { color: #00696f; }
+.portal-nav { background: var(--dynamic-blue); }
+.portal-nav .nav-link {
+    color: white;
+    font-weight: 600;
+    border-radius: .375rem;
+}
+.portal-nav .nav-link:hover, .portal-nav .nav-link:focus-visible {
+    background: #ffffff26;
+    color: white;
+}
+.portal-nav button.nav-link {
+    border: 0;
+    background: transparent;
+    font: inherit;
+    font-weight: 600;
+}
 .form-control:focus { border-color: var(--dynamic-teal); box-shadow: 0 0 0 .25rem #007d8525; }
 .form-check-input:checked { background-color: var(--dynamic-teal); border-color: var(--dynamic-teal); }
+.records-search { max-width: 28rem; }
+#records-table td[data-label] { overflow-wrap: anywhere; }
+.record-link-row { cursor: pointer; }
+.record-link-row:focus-within { outline: 2px solid var(--dynamic-teal); outline-offset: -2px; }
+
+@media (max-width: 767.98px) {
+    .records-search { max-width: none; width: 100%; }
+    .records-card .table-responsive { padding: .75rem; background: #f4f6f7; }
+    #records-table, #records-table tbody { display: block; }
+    #records-table thead { display: none; }
+    #records-table tr[data-record-row] {
+        display: block;
+        background: white;
+        border: 1px solid #dee2e6;
+        border-radius: .5rem;
+        margin-bottom: .75rem;
+        overflow: hidden;
+    }
+    #records-table tr[data-record-row]:last-of-type { margin-bottom: 0; }
+    #records-table tr[hidden] { display: none !important; }
+    #records-table td[data-label] {
+        display: grid;
+        grid-template-columns: minmax(0, 35%) minmax(0, 1fr);
+        gap: .75rem;
+        padding: .65rem .85rem;
+        overflow-wrap: anywhere;
+        border-bottom: 1px solid #edf0f2;
+        box-shadow: none;
+    }
+    #records-table td[data-label]::before {
+        content: attr(data-label);
+        color: #526473;
+        font-size: .8rem;
+        font-weight: 600;
+    }
+    #records-table td[data-label]:first-child { background: #e8f0f3; font-weight: 600; }
+    #records-table td[data-label]:last-child { border-bottom: 0; }
+    #records-empty:not([hidden]), #records-empty td { display: block; }
+}
 @media (min-width: 992px) { .hero { min-height: 650px; } }

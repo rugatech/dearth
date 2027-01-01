@@ -36,6 +36,15 @@ final class AuthTest extends TestCase
         self::assertNull(Auth::currentUser());
     }
 
+    public function testRoleCheckRequiresExactRole(): void
+    {
+        self::assertTrue(Auth::hasRole(['role' => 1], 1));
+        self::assertTrue(Auth::hasRole(['role' => '1'], 1));
+        self::assertFalse(Auth::hasRole(['role' => 2], 1));
+        self::assertFalse(Auth::hasRole(['role' => true], 1));
+        self::assertFalse(Auth::hasRole([], 1));
+    }
+
     public function testMissingOrInactiveAccountCannotSignIn(): void
     {
         $statement = $this->createMock(PDOStatement::class);

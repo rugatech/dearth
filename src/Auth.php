@@ -122,7 +122,13 @@ final class Auth
         return $user;
     }
 
-    public static function requireUser(): array
+    public static function hasRole(array $user, int $role): bool
+    {
+        return ($user['role'] ?? null) === $role
+            || ($user['role'] ?? null) === (string) $role;
+    }
+
+    public static function requireUser(?int $requiredRole = null): array
     {
         try {
             $user = self::currentUser();
@@ -135,6 +141,11 @@ final class Auth
         if ($user === null) {
             header('Location: /index.php', true, 303);
             exit;
+        }
+
+        if ($requiredRole !== null && !self::hasRole($user, $requiredRole)) {
+            http_response_code(403);
+            exit('Access denied.');
         }
 
         return $user;

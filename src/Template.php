@@ -6,7 +6,7 @@ namespace Rugatech\Dearth;
 
 final class Template
 {
-    public static function header(string $pageTitle): void
+    public static function header(string $pageTitle, bool $authenticated = false, ?array $user = null): void
     {
         require dirname(__DIR__) . '/templates/header.php';
     }
@@ -14,5 +14,10 @@ final class Template
     public static function footer(): void
     {
         require dirname(__DIR__) . '/templates/footer.php';
+    }
+
+    public static function table(string $label, array $columns, array $records, int $defaultSort, ?\Closure $rowLink = null): void
+    {
+        require dirname(__DIR__) . '/templates/table.php';
     }
 }
