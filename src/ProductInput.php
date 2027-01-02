@@ -9,7 +9,6 @@ use InvalidArgumentException;
 final class ProductInput
 {
     public const TEXT_FIELDS = ['product_name', 'msds', 'sds'];
-    public const FLAG_FIELDS = ['non_hazardous', 'msds_found', 'sds_found'];
 
     public static function validate(array $input): array
     {
@@ -30,18 +29,6 @@ final class ProductInput
                 throw new InvalidArgumentException('Select a manufacturer, use code and MSDS reason.');
             }
             $record[$field] = $value;
-        }
-        foreach (self::FLAG_FIELDS as $field) {
-            $value = $input[$field] ?? null;
-            if (!in_array($value, ['Y', 'N'], true)) {
-                throw new InvalidArgumentException('Select Yes or No for each product status.');
-            }
-            $record[$field] = $value;
-        }
-        $year = $input['msds_update_year'] ?? '';
-        $record['msds_update_year'] = $year === '' ? null : filter_var($year, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0, 'max_range' => 16777215]]);
-        if ($record['msds_update_year'] === false) {
-            throw new InvalidArgumentException('Enter a valid MSDS update year.');
         }
         return $record;
     }

@@ -26,9 +26,11 @@ $hasMore = false;
 if ($search !== '') {
     try {
         $statement = Database::getConnection()->prepare(
-            "SELECT `pkey`, `product_name` FROM `products`
-              WHERE `deleted_at` IS NULL AND `product_name` LIKE :search ESCAPE '!'
-              ORDER BY `product_name`, `pkey` LIMIT 101"
+            "SELECT `p`.`pkey`, `p`.`product_name`, `m`.`manufacturer_name`
+               FROM `products` AS `p`
+               LEFT JOIN `manufacturers` AS `m` ON `m`.`pkey` = `p`.`manufacturer` AND `m`.`deleted_at` IS NULL
+              WHERE `p`.`deleted_at` IS NULL AND `p`.`product_name` LIKE :search ESCAPE '!'
+              ORDER BY `p`.`product_name`, `p`.`pkey` LIMIT 101"
         );
         $statement->execute(['search' => strtr($search, ['!' => '!!', '%' => '!%', '_' => '!_']) . '%']);
         $products = $statement->fetchAll();
@@ -71,6 +73,7 @@ Template::header('Dynamic Engineering | Products', authenticated: true, user: $u
             <?php endif; ?>
             <?php Template::table('products', [
                 'product_name' => 'Product',
+                'manufacturer_name' => 'Manufacturer',
             ], $products, defaultSort: 0, rowLink: static fn(array $product): string => '/rtk/edit_product.php?id=' . rawurlencode((string) $product['pkey']) . '&search=' . rawurlencode($search)); ?>
         <?php endif; ?>
     </main>

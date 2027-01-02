@@ -15,9 +15,6 @@ final class ProductInputTest extends TestCase
         'manufacturer' => '1',
         'use_code' => '0',
         'no_msds' => '0',
-        'non_hazardous' => 'N',
-        'msds_found' => 'N',
-        'sds_found' => 'Y',
     ];
 
     public function testValidProductPreservesZeroCodes(): void
@@ -26,7 +23,6 @@ final class ProductInputTest extends TestCase
         self::assertSame('Example Product', $record['product_name']);
         self::assertSame(0, $record['use_code']);
         self::assertSame(0, $record['no_msds']);
-        self::assertNull($record['msds_update_year']);
     }
 
     public function testEmptyNameIsRejected(): void
@@ -39,12 +35,6 @@ final class ProductInputTest extends TestCase
     {
         $this->expectException(InvalidArgumentException::class);
         ProductInput::validate(array_replace(self::VALID_INPUT, ['manufacturer' => '-1']));
-    }
-
-    public function testInvalidStatusIsRejected(): void
-    {
-        $this->expectException(InvalidArgumentException::class);
-        ProductInput::validate(array_replace(self::VALID_INPUT, ['non_hazardous' => 'X']));
     }
 
     public function testInvalidReasonIsRejected(): void

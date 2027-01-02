@@ -67,8 +67,8 @@ try {
     $pdo = Database::getConnection();
     if (!$isNew) {
         $statement = $pdo->prepare(
-            'SELECT `p`.`product_name`, `p`.`manufacturer`, `p`.`no_msds`, `p`.`non_hazardous`,
-                    `p`.`msds`, `p`.`msds_update_year`, `p`.`use_code`, `p`.`sds`, `p`.`msds_found`, `p`.`sds_found`,
+            'SELECT `p`.`product_name`, `p`.`manufacturer`, `p`.`no_msds`,
+                    `p`.`msds`, `p`.`use_code`, `p`.`sds`,
                     `m`.`manufacturer_name`
                FROM `products` AS `p`
                LEFT JOIN `manufacturers` AS `m` ON `m`.`pkey` = `p`.`manufacturer` AND `m`.`deleted_at` IS NULL
@@ -106,7 +106,7 @@ if (is_string($search) && $search !== '' && mb_check_encoding($search, 'UTF-8') 
 $error = null;
 
 if ($method === 'POST') {
-    foreach (array_merge(ProductInput::TEXT_FIELDS, ProductInput::FLAG_FIELDS, ['manufacturer', 'no_msds', 'use_code', 'msds_update_year']) as $field) {
+    foreach (array_merge(ProductInput::TEXT_FIELDS, ['manufacturer', 'no_msds', 'use_code']) as $field) {
         if (is_string($_POST[$field] ?? null)) {
             $record[$field] = $_POST[$field];
         }
@@ -136,8 +136,8 @@ if ($method === 'POST') {
         }
         if ($isNew) {
             $statement = $pdo->prepare(
-                'INSERT INTO `products` (`product_name`, `manufacturer`, `no_msds`, `non_hazardous`, `msds`, `msds_update_year`, `use_code`, `sds`, `msds_found`, `sds_found`, `updated_by`)
-                 VALUES (:product_name, :manufacturer, :no_msds, :non_hazardous, :msds, :msds_update_year, :use_code, :sds, :msds_found, :sds_found, :updated_by)'
+                'INSERT INTO `products` (`product_name`, `manufacturer`, `no_msds`, `msds`, `use_code`, `sds`, `updated_by`)
+                 VALUES (:product_name, :manufacturer, :no_msds, :msds, :use_code, :sds, :updated_by)'
             );
         } else {
             $statement = $pdo->prepare('SELECT `pkey` FROM `products` WHERE `pkey` = :id AND `deleted_at` IS NULL FOR UPDATE');
@@ -149,9 +149,9 @@ if ($method === 'POST') {
             }
             $statement = $pdo->prepare(
                 'UPDATE `products` SET `product_name` = :product_name, `manufacturer` = :manufacturer,
-                    `no_msds` = :no_msds, `non_hazardous` = :non_hazardous, `msds` = :msds,
-                    `msds_update_year` = :msds_update_year, `use_code` = :use_code, `sds` = :sds,
-                    `msds_found` = :msds_found, `sds_found` = :sds_found, `updated_by` = :updated_by
+                    `no_msds` = :no_msds, `msds` = :msds,
+                    `use_code` = :use_code, `sds` = :sds,
+                    `updated_by` = :updated_by
                   WHERE `pkey` = :id AND `deleted_at` IS NULL'
             );
             $parameters['id'] = $id;
@@ -212,20 +212,13 @@ Template::header('Dynamic Engineering | ' . $heading, authenticated: true, user:
                                     <?php endif; ?>
                                 </select>
                             </div>
-                            <div class="col-md-3">
+                            <div class="col-md-6">
                                 <label for="use_code" class="form-label fw-semibold">Use Code</label>
                                 <select class="form-select" id="use_code" name="use_code" required>
                                     <option value="">Select a use code</option>
                                     <?php foreach ($uses as $use): ?>
                                         <option value="<?= htmlspecialchars((string) $use['pkey'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>"<?= (string) ($record['use_code'] ?? '') === (string) $use['pkey'] ? ' selected' : '' ?>><?= htmlspecialchars($use['use_text'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></option>
                                     <?php endforeach; ?>
-                                </select>
-                            </div>
-                            <div class="col-md-3">
-                                <label for="non_hazardous" class="form-label fw-semibold">Non-Hazardous</label>
-                                <select class="form-select" id="non_hazardous" name="non_hazardous">
-                                    <option value="N"<?= ($record['non_hazardous'] ?? 'N') === 'N' ? ' selected' : '' ?>>No</option>
-                                    <option value="Y"<?= ($record['non_hazardous'] ?? 'N') === 'Y' ? ' selected' : '' ?>>Yes</option>
                                 </select>
                             </div>
                         </div>
@@ -242,7 +235,7 @@ Template::header('Dynamic Engineering | ' . $heading, authenticated: true, user:
                                 </div>
                             <?php endforeach; ?>
                             <div class="col-md-4">
-                                <label for="no_msds" class="form-label fw-semibold">No MSDS Reason</label>
+                                <label for="no_msds" class="form-label fw-semibold">No ingredients</label>
                                 <select class="form-select" id="no_msds" name="no_msds" required>
                                     <option value="">Select a reason</option>
                                     <?php foreach ($reasons as $reason): ?>
@@ -250,19 +243,6 @@ Template::header('Dynamic Engineering | ' . $heading, authenticated: true, user:
                                     <?php endforeach; ?>
                                 </select>
                             </div>
-                            <div class="col-md-4">
-                                <label for="msds_update_year" class="form-label fw-semibold">MSDS Update Year</label>
-                                <input type="number" class="form-control" id="msds_update_year" name="msds_update_year" min="0" max="16777215" step="1" value="<?= htmlspecialchars((string) ($record['msds_update_year'] ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">
-                            </div>
-                            <?php foreach (['sds_found' => 'SDS Found', 'msds_found' => 'MSDS Found'] as $field => $label): ?>
-                                <div class="col-md-4">
-                                    <label for="<?= htmlspecialchars($field, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>" class="form-label fw-semibold"><?= htmlspecialchars($label, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></label>
-                                    <select class="form-select" id="<?= htmlspecialchars($field, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>" name="<?= htmlspecialchars($field, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">
-                                        <option value="N"<?= ($record[$field] ?? 'N') === 'N' ? ' selected' : '' ?>>No</option>
-                                        <option value="Y"<?= ($record[$field] ?? 'N') === 'Y' ? ' selected' : '' ?>>Yes</option>
-                                    </select>
-                                </div>
-                            <?php endforeach; ?>
                         </div>
                     </div>
                 </section>
