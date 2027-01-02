@@ -11,24 +11,17 @@ require_once dirname(__DIR__) . '/config/bootstrap.php';
 
 Auth::startSession();
 $user = Auth::requireUser();
-$isNew = ($_GET['new'] ?? null) === '1' && !array_key_exists('id', $_GET);
-$canRead = Auth::hasPermission($user, Auth::ORGANIZATION_READ);
-$canSave = Auth::hasPermission($user, $isNew ? Auth::BUILDING_CREATE : Auth::BUILDING_UPDATE);
-if (($isNew && !$canSave) || (!$isNew && !$canRead && !$canSave)) {
-    http_response_code(403);
-    exit('Access denied.');
-}
-
-$method = $_SERVER['REQUEST_METHOD'];
-if ($method !== 'GET' && $method !== 'POST') {
-    header('Allow: GET, POST');
-    http_response_code(405);
-    exit;
-}
-if ($method === 'POST' && !$canSave) {
-    http_response_code(403);
-    exit('Access denied.');
-}
+$editor = Auth::requireEditorAccess(
+    $user,
+    readPermission: Auth::ORGANIZATION_READ,
+    createPermission: Auth::BUILDING_CREATE,
+    updatePermission: Auth::BUILDING_UPDATE,
+    requireReadForSave: false
+);
+$isNew = $editor['isNew'];
+$canSave = $editor['canSave'];
+$canRead = $editor['canRead'];
+$method = $editor['method'];
 
 $idOptions = ['options' => ['min_range' => 1, 'max_range' => 4294967295]];
 $organizationId = filter_input(INPUT_GET, 'organization', FILTER_VALIDATE_INT, $idOptions);
@@ -80,10 +73,6 @@ $formAction = '/edit_building.php?organization=' . rawurlencode((string) $organi
     . ($isNew ? '&new=1' : '&id=' . rawurlencode((string) $buildingId));
 
 if ($method === 'POST') {
-    if (!Auth::validCsrfToken($_POST['csrf_token'] ?? null)) {
-        http_response_code(403);
-        exit('Invalid request.');
-    }
 
     foreach (array_merge(array_keys(BuildingInput::TEXT_LIMITS), BuildingInput::NUMBER_FIELDS, BuildingInput::LONG_TEXT_FIELDS) as $field) {
         if (is_string($_POST[$field] ?? null)) {

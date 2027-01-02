@@ -227,6 +227,31 @@ final class Auth
         return $user;
     }
 
+    public static function requireEditorAccess(
+        array $user,
+        ?int $readPermission,
+        int $createPermission,
+        int $updatePermission,
+        bool $requireReadForSave = true,
+        string $idParameter = 'id'
+    ): array {
+        $isNew = ($_GET['new'] ?? null) === '1' && !array_key_exists($idParameter, $_GET);
+        $canSave = self::hasPermission($user, $isNew ? $createPermission : $updatePermission);
+        $canRead = $readPermission === null ? $canSave : self::hasPermission($user, $readPermission);
+        if (($isNew && !$canSave) || (!$canRead && ($requireReadForSave || !$canSave))) {
+            http_response_code(403);
+            exit('Access denied.');
+        }
+
+        $method = Request::requireMethod('GET', 'POST');
+        if ($method === 'POST' && (!$canSave || !self::validCsrfToken($_POST['csrf_token'] ?? null))) {
+            http_response_code(403);
+            exit('Access denied.');
+        }
+
+        return ['isNew' => $isNew, 'canSave' => $canSave, 'canRead' => $canRead, 'method' => $method];
+    }
+
     public static function rolePermissions(array $user): array
     {
         return [

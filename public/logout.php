@@ -3,14 +3,11 @@
 declare(strict_types=1);
 
 use Rugatech\Dearth\Auth;
+use Rugatech\Dearth\Request;
 
 require_once dirname(__DIR__) . '/config/bootstrap.php';
 
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header('Allow: POST');
-    http_response_code(405);
-    exit;
-}
+Request::requireMethod('POST');
 
 Auth::startSession();
 

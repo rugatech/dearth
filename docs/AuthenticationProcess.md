@@ -74,6 +74,9 @@
 ## Authorization
 
 - Enforce authorization on the server for every protected request.
+- Use Auth::requireEditorAccess() for create/edit pages to validate access,
+  HTTP methods and POST CSRF tokens while preserving page-specific read,
+  create and update permissions. Check archive permissions separately.
 - Retrieve the current role using users.role and roles.pkey.
 - Exclude soft-deleted roles from sign-in, active sessions, user assignment
   choices and role management queries.

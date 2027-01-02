@@ -10,13 +10,15 @@ use Rugatech\Dearth\Template;
 require_once dirname(__DIR__) . '/config/bootstrap.php';
 
 Auth::startSession();
-$isNew = ($_GET['new'] ?? null) === '1' && !array_key_exists('id', $_GET);
 $user = Auth::requireUser();
-$requiredPermission = $isNew ? Auth::ROLE_CREATE : Auth::ROLE_UPDATE;
-if (!Auth::hasPermission($user, $requiredPermission)) {
-    http_response_code(403);
-    exit('Access denied.');
-}
+$editor = Auth::requireEditorAccess(
+    $user,
+    readPermission: null,
+    createPermission: Auth::ROLE_CREATE,
+    updatePermission: Auth::ROLE_UPDATE
+);
+$isNew = $editor['isNew'];
+$method = $editor['method'];
 $canArchiveRole = !$isNew && Auth::hasPermission($user, Auth::ROLE_ARCHIVE);
 $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT, [
     'options' => ['min_range' => 1, 'max_range' => 4294967295],
@@ -24,13 +26,6 @@ $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT, [
 if (!$isNew && ($id === false || $id === null)) {
     http_response_code(400);
     exit('Invalid role ID.');
-}
-
-$method = $_SERVER['REQUEST_METHOD'];
-if ($method !== 'GET' && $method !== 'POST') {
-    header('Allow: GET, POST');
-    http_response_code(405);
-    exit;
 }
 
 $assignedUsers = [];
@@ -123,7 +118,7 @@ $permissionColumns = [
 ];
 
 if ($method === 'POST' && ($_POST['action'] ?? '') === 'archive') {
-    if (!$canArchiveRole || !Auth::validCsrfToken($_POST['csrf_token'] ?? null)) {
+    if (!$canArchiveRole) {
         http_response_code(403);
         exit('Access denied.');
     }
@@ -174,10 +169,6 @@ if ($method === 'POST' && ($_POST['action'] ?? '') === 'archive') {
         $error = $exception->getMessage();
     }
 } elseif ($method === 'POST') {
-    if (!Auth::validCsrfToken($_POST['csrf_token'] ?? null)) {
-        http_response_code(403);
-        exit('Invalid request.');
-    }
 
     $submittedName = $_POST['role_name'] ?? null;
     $submittedDescription = $_POST['description'] ?? null;

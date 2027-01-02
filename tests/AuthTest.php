@@ -58,6 +58,50 @@ final class AuthTest extends TestCase
         ], Auth::rolePermissions(['permissions' => '[]']));
     }
 
+    public function testEditorAccessPreservesDifferentPermissionRules(): void
+    {
+        $statement = $this->createStub(PDOStatement::class);
+        $statement->method('execute')->willReturn(true);
+        $statement->method('fetchColumn')->willReturn(1);
+        $statement->method('closeCursor')->willReturn(true);
+        $pdo = $this->createStub(PDO::class);
+        $pdo->method('prepare')->willReturn($statement);
+        $connection = new ReflectionProperty(Database::class, 'connection');
+        $originalGet = $_GET;
+        $originalMethod = $_SERVER['REQUEST_METHOD'] ?? null;
+        $connection->setValue(null, $pdo);
+
+        try {
+            $_SERVER['REQUEST_METHOD'] = 'GET';
+            $_GET = ['id' => '1'];
+            $readOnly = Auth::requireEditorAccess(['permissions' => '[26]'], Auth::RTKADMIN_READ, Auth::RTKADMIN_PRODUCT_CREATE, Auth::RTKADMIN_PRODUCT_UPDATE);
+            self::assertFalse($readOnly['canSave']);
+            self::assertTrue($readOnly['canRead']);
+
+            $building = Auth::requireEditorAccess(['permissions' => '[21]'], Auth::ORGANIZATION_READ, Auth::BUILDING_CREATE, Auth::BUILDING_UPDATE, requireReadForSave: false);
+            self::assertTrue($building['canSave']);
+            self::assertFalse($building['canRead']);
+
+            $_GET = ['new' => '1', 'netid' => 'example'];
+            $existingUser = Auth::requireEditorAccess(['permissions' => '[3]'], null, Auth::USER_CREATE, Auth::USER_UPDATE, idParameter: 'netid');
+            self::assertFalse($existingUser['isNew']);
+            self::assertTrue($existingUser['canSave']);
+
+            $_GET = ['new' => '1'];
+            $newUser = Auth::requireEditorAccess(['permissions' => '[1]'], null, Auth::USER_CREATE, Auth::USER_UPDATE, idParameter: 'netid');
+            self::assertTrue($newUser['isNew']);
+            self::assertTrue($newUser['canSave']);
+        } finally {
+            $connection->setValue(null, null);
+            $_GET = $originalGet;
+            if ($originalMethod === null) {
+                unset($_SERVER['REQUEST_METHOD']);
+            } else {
+                $_SERVER['REQUEST_METHOD'] = $originalMethod;
+            }
+        }
+    }
+
     public function testAssignedPermissionMustBeActive(): void
     {
         $statement = $this->createMock(PDOStatement::class);

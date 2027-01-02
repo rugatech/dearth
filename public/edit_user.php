@@ -11,25 +11,21 @@ require_once dirname(__DIR__) . '/config/bootstrap.php';
 
 Auth::startSession();
 $user = Auth::requireUser();
-$isNew = ($_GET['new'] ?? null) === '1' && !array_key_exists('netid', $_GET);
-$requiredPermission = $isNew ? Auth::USER_CREATE : Auth::USER_UPDATE;
-if (!Auth::hasPermission($user, $requiredPermission)) {
-    http_response_code(403);
-    exit('Access denied.');
-}
+$editor = Auth::requireEditorAccess(
+    $user,
+    readPermission: null,
+    createPermission: Auth::USER_CREATE,
+    updatePermission: Auth::USER_UPDATE,
+    idParameter: 'netid'
+);
+$isNew = $editor['isNew'];
+$method = $editor['method'];
 $canArchiveUser = !$isNew && Auth::hasPermission($user, Auth::USER_ARCHIVE);
 
 $netid = $_GET['netid'] ?? null;
 if (!$isNew && (!is_string($netid) || $netid === '' || !mb_check_encoding($netid, 'UTF-8') || mb_strlen($netid, 'UTF-8') > 25)) {
     http_response_code(400);
     exit('Invalid NetID.');
-}
-
-$method = $_SERVER['REQUEST_METHOD'];
-if ($method !== 'GET' && $method !== 'POST') {
-    header('Allow: GET, POST');
-    http_response_code(405);
-    exit;
 }
 
 try {
@@ -79,7 +75,7 @@ $heading = $isNew ? 'New User' : 'Edit User';
 $formAction = $isNew ? '/edit_user.php?new=1' : '/edit_user.php?netid=' . rawurlencode($record['netid']);
 
 if ($method === 'POST' && ($_POST['action'] ?? '') === 'archive') {
-    if (!$canArchiveUser || !Auth::validCsrfToken($_POST['csrf_token'] ?? null)) {
+    if (!$canArchiveUser) {
         http_response_code(403);
         exit('Access denied.');
     }
@@ -112,10 +108,6 @@ if ($method === 'POST' && ($_POST['action'] ?? '') === 'archive') {
         http_response_code(503);
     }
 } elseif ($method === 'POST') {
-    if (!Auth::validCsrfToken($_POST['csrf_token'] ?? null)) {
-        http_response_code(403);
-        exit('Invalid request.');
-    }
 
     try {
         $input = $_POST;

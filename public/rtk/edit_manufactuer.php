@@ -10,23 +10,15 @@ require_once dirname(__DIR__, 2) . '/config/bootstrap.php';
 
 Auth::startSession();
 $user = Auth::requireUser();
-$isNew = ($_GET['new'] ?? null) === '1' && !array_key_exists('id', $_GET);
-$canSave = Auth::hasPermission($user, $isNew ? Auth::RTKADMIN_MANUFACTURER_CREATE : Auth::RTKADMIN_MANUFACTURER_UPDATE);
-if (!Auth::hasPermission($user, Auth::RTKADMIN_READ) || ($isNew && !$canSave)) {
-    http_response_code(403);
-    exit('Access denied.');
-}
-
-$method = $_SERVER['REQUEST_METHOD'];
-if ($method !== 'GET' && $method !== 'POST') {
-    header('Allow: GET, POST');
-    http_response_code(405);
-    exit;
-}
-if ($method === 'POST' && (!$canSave || !Auth::validCsrfToken($_POST['csrf_token'] ?? null))) {
-    http_response_code(403);
-    exit('Access denied.');
-}
+$editor = Auth::requireEditorAccess(
+    $user,
+    readPermission: Auth::RTKADMIN_READ,
+    createPermission: Auth::RTKADMIN_MANUFACTURER_CREATE,
+    updatePermission: Auth::RTKADMIN_MANUFACTURER_UPDATE
+);
+$isNew = $editor['isNew'];
+$canSave = $editor['canSave'];
+$method = $editor['method'];
 
 $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT, [
     'options' => ['min_range' => 1, 'max_range' => 4294967295],

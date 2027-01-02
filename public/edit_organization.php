@@ -11,11 +11,14 @@ require_once dirname(__DIR__) . '/config/bootstrap.php';
 
 Auth::startSession();
 $user = Auth::requireUser();
-$isNew = ($_GET['new'] ?? null) === '1' && !array_key_exists('id', $_GET);
-if (!Auth::hasPermission($user, $isNew ? Auth::ORGANIZATION_CREATE : Auth::ORGANIZATION_UPDATE)) {
-    http_response_code(403);
-    exit('Access denied.');
-}
+$editor = Auth::requireEditorAccess(
+    $user,
+    readPermission: null,
+    createPermission: Auth::ORGANIZATION_CREATE,
+    updatePermission: Auth::ORGANIZATION_UPDATE
+);
+$isNew = $editor['isNew'];
+$method = $editor['method'];
 
 $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT, [
     'options' => ['min_range' => 1, 'max_range' => 4294967295],
@@ -23,13 +26,6 @@ $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT, [
 if (!$isNew && ($id === false || $id === null)) {
     http_response_code(400);
     exit('Invalid organization ID.');
-}
-
-$method = $_SERVER['REQUEST_METHOD'];
-if ($method !== 'GET' && $method !== 'POST') {
-    header('Allow: GET, POST');
-    http_response_code(405);
-    exit;
 }
 
 try {
@@ -60,10 +56,6 @@ try {
 
 $error = null;
 if ($method === 'POST') {
-    if (!Auth::validCsrfToken($_POST['csrf_token'] ?? null)) {
-        http_response_code(403);
-        exit('Invalid request.');
-    }
 
     foreach (array_merge(array_keys(OrganizationInput::TEXT_LIMITS), OrganizationInput::NUMBER_FIELDS, ['address', 'comments', 'rtk_type']) as $field) {
         if (is_string($_POST[$field] ?? null)) {

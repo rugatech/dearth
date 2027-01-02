@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Rugatech\Dearth\Auth;
+use Rugatech\Dearth\Request;
 use Rugatech\Dearth\Database;
 use Rugatech\Dearth\SettingsInput;
 use Rugatech\Dearth\Template;
@@ -16,12 +17,7 @@ if (!Auth::hasPermission($user, Auth::PARS_SETTINGS)) {
     exit('Access denied.');
 }
 
-$method = $_SERVER['REQUEST_METHOD'];
-if ($method !== 'GET' && $method !== 'POST') {
-    header('Allow: GET, POST');
-    http_response_code(405);
-    exit;
-}
+$method = Request::requireMethod('GET', 'POST');
 if ($method === 'POST' && !Auth::validCsrfToken($_POST['csrf_token'] ?? null)) {
     http_response_code(403);
     exit('Invalid request.');
