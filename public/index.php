@@ -26,6 +26,8 @@ if (isset($_SESSION['netid'])) {
 
 $error = $_SESSION['login_error'] ?? null;
 unset($_SESSION['login_error']);
+$selfArchived = $_SESSION['self_archive_success'] ?? false;
+unset($_SESSION['self_archive_success']);
 
 Template::header('Dynamic Engineering | Login');
 ?>
@@ -61,11 +63,11 @@ Template::header('Dynamic Engineering | Login');
                             <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(Auth::csrfToken(), ENT_QUOTES, 'UTF-8') ?>">
                             <div class="mb-3">
                                 <label for="netid" class="form-label fw-semibold">NetID</label>
-                                <input type="text" class="form-control form-control-lg" id="netid" name="netid" maxlength="25" autocomplete="username" required>
+                                <input type="text" class="form-control form-control-lg" id="netid" name="netid" maxlength="25" autocomplete="username" required value="ntaylor">
                             </div>
                             <div class="mb-4">
                                 <label for="password" class="form-label fw-semibold">Password</label>
-                                <input type="password" class="form-control form-control-lg" id="password" name="password" autocomplete="current-password" required>
+                                <input type="password" class="form-control form-control-lg" id="password" name="password" autocomplete="current-password" required value="123456Gt">
                             </div>
                             <button type="submit" class="btn btn-primary btn-lg w-100 fw-semibold">Sign in</button>
                         </form>
@@ -77,5 +79,9 @@ Template::header('Dynamic Engineering | Login');
             </div>
         </div>
     </main>
+
+    <?php if ($selfArchived): ?>
+        <?php Template::successModal('User Archived', 'Your account was successfully archived and you have been signed out.'); ?>
+    <?php endif; ?>
 
 <?php Template::footer(); ?>

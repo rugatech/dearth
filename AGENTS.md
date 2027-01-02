@@ -105,6 +105,8 @@ When completing an assignment, report:
 - Use Template::footer() to render the footer.
 - Store reusable templates in templates/.
 - Store shared stylesheets in public/css/.
+- Use Bootstrap-styled modals for alerts and confirmations.
+- Do not use JavaScript alert(), confirm() or prompt() dialogs.
 - All public PHP pages must load config/bootstrap.php.
 - Do not directly require header or footer template files
   from public PHP pages.

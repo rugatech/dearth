@@ -25,12 +25,18 @@
                 </button>
                 <div class="portal-nav-links d-none d-lg-flex flex-column flex-lg-row align-items-lg-center gap-1" id="portal-nav-links">
                 <a class="nav-link px-3 py-2" href="/dashboard.php"><i class="fa-solid fa-house fa-fw me-2" aria-hidden="true"></i>Home</a>
-                <?php if ($user !== null && \Rugatech\Dearth\Auth::hasRole($user, 1)): ?>
+                <?php if ($user !== null && \Rugatech\Dearth\Auth::hasPermission($user, \Rugatech\Dearth\Auth::USER_READ)): ?>
                     <a class="nav-link px-3 py-2" href="/users.php"><i class="fa-solid fa-users fa-fw me-2" aria-hidden="true"></i>Users</a>
+                <?php endif; ?>
+                <?php if ($user !== null && \Rugatech\Dearth\Auth::hasPermission($user, \Rugatech\Dearth\Auth::ROLE_READ)): ?>
                     <a class="nav-link px-3 py-2" href="/roles.php"><i class="fa-solid fa-user-shield fa-fw me-2" aria-hidden="true"></i>Roles</a>
                 <?php endif; ?>
-                <a class="nav-link px-3 py-2" href="#"><i class="fa-solid fa-building fa-fw me-2" aria-hidden="true"></i>Organizations</a>
-                <a class="nav-link px-3 py-2" href="#"><i class="fa-solid fa-gear fa-fw me-2" aria-hidden="true"></i>Settings</a>
+                <?php if ($user !== null && \Rugatech\Dearth\Auth::hasPermission($user, \Rugatech\Dearth\Auth::ORGANIZATION_READ)): ?>
+                    <a class="nav-link px-3 py-2" href="/organizations.php"><i class="fa-solid fa-building fa-fw me-2" aria-hidden="true"></i>Organizations</a>
+                <?php endif; ?>
+                <?php if ($user !== null && \Rugatech\Dearth\Auth::hasPermission($user, \Rugatech\Dearth\Auth::PARS_SETTINGS)): ?>
+                    <a class="nav-link px-3 py-2" href="/settings.php"><i class="fa-solid fa-gear fa-fw me-2" aria-hidden="true"></i>Settings</a>
+                <?php endif; ?>
                 <form action="/logout.php" method="post" class="ms-lg-auto mb-0">
                     <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(\Rugatech\Dearth\Auth::csrfToken(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">
                     <button class="nav-link px-3 py-2" type="submit"><i class="fa-solid fa-right-from-bracket fa-fw me-2" aria-hidden="true"></i>Logout</button>

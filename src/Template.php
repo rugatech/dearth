@@ -20,4 +20,14 @@ final class Template
     {
         require dirname(__DIR__) . '/templates/table.php';
     }
+
+    public static function successModal(string $title, string $message): void
+    {
+        require dirname(__DIR__) . '/templates/success-modal.php';
+    }
+
+    public static function breadcrumbs(array $items): void
+    {
+        require dirname(__DIR__) . '/templates/breadcrumbs.php';
+    }
 }

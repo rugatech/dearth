@@ -45,6 +45,8 @@
 
 - Support the existing bcrypt hashes stored in users.password.
 - Use native PHP password verification and hashing functions.
+- Require new and changed passwords to contain at least eight characters,
+  including a number, an uppercase letter and a lowercase letter.
 - Never store or log plain-text passwords.
 - Never include password hashes in session data or page output.
 - Support future password hash upgrades using password_needs_rehash()
@@ -73,17 +75,81 @@
 
 - Enforce authorization on the server for every protected request.
 - Retrieve the current role using users.role and roles.pkey.
-- Restrict public/users.php to authenticated users with users.role = 1.
-- Display the Users navigation link only to users with users.role = 1.
+- Exclude soft-deleted roles from sign-in, active sessions, user assignment
+  choices and role management queries.
+- Require Auth::ROLE_ARCHIVE and a valid CSRF token to archive a role
+  through the edit form. Set roles.deleted_at and record updated_by.
+- Prevent archiving while any non-deleted user is assigned to the role.
+- List assigned non-deleted users in the archive confirmation modal and
+  disable the archive confirmation while assignments exist. Recheck
+  assignments inside the archive transaction.
+- Restrict public/users.php and its navigation link to authenticated
+  users whose assigned role contains active Auth::USER_READ permission.
+- Restrict public/organizations.php and its navigation link to authenticated
+  users whose assigned role contains active Auth::ORGANIZATION_READ permission.
+- Use Auth::ORGANIZATION_READ for read-only building and room navigation.
+- Use Auth::BUILDING_CREATE and Auth::BUILDING_UPDATE for building creation
+  and editing, and Auth::ROOM_CREATE and Auth::ROOM_UPDATE for room creation
+  and editing.
+- Display the Add Building button and permit creation mode in
+  public/edit_building.php only with Auth::BUILDING_CREATE. Link each new
+  building to the selected active organization.
+- Open building rows in public/edit_building.php. Use organization read
+  permission for read-only access and require Auth::BUILDING_UPDATE to save
+  changes to an existing building. Navigate to rooms from the building page.
+- Disable building form fields and hide Save changes for read-only users.
+  Reject unauthorized building POST requests before processing form data.
+- Require Auth::PARS_SETTINGS for the Settings navigation link and all
+  requests to public/settings.php. Require a valid CSRF token for updates.
+- Update the sole settings record using its database primary key. Display
+  the State RTK password as an editable text field to authorized users.
+- Use public/edit_room.php for room creation and editing within an active
+  building. Require Auth::ROOM_CREATE to add rooms and Auth::ROOM_UPDATE
+  to save existing rooms. Allow read-only access with Auth::ORGANIZATION_READ,
+  disable form fields, and reject unauthorized POST requests.
+- Reserve Auth::BUILDING_ARCHIVE and Auth::ROOM_ARCHIVE for future archive
+  functionality. Do not implement building or room archiving yet.
+- Validate that a building belongs to the selected organization and a room
+  belongs to the selected building. Exclude soft-deleted records at every level.
+- Require a building when listing rooms. Navigate from an organization
+  to its buildings and then to the rooms within a selected building.
+- Require Auth::ORGANIZATION_CREATE for the New Organization button and
+  creation form, and Auth::ORGANIZATION_UPDATE for organization editing.
+- Exclude archived organizations from editing and validate organization
+  form fields against the database schema before saving.
+- Require Auth::USER_CREATE for the New User button and for creating users
+  through public/edit_user.php?new=1.
+- Require Auth::USER_UPDATE for user editing links and for updating users
+  through public/edit_user.php.
+- Require Auth::USER_ARCHIVE and a valid CSRF token to archive an existing
+  user through the edit form. Set users.deleted_at and record updated_by.
+- Allow archiving any active user without assignment checks. End the
+  session if the current user archives their own account.
+- Generate a unique 10-character hexadecimal PID for new users. Keep
+  the PID and NetID fixed when editing existing users.
+- Require a password and matching confirmation for new users. Hash new
+  and changed passwords with bcrypt and retain the existing password
+  when both password fields are blank during editing.
+- Validate selected roles and active organizations against database records.
 - Restrict public/roles.php and its navigation link to authenticated
-  users with users.role = 1.
-- Restrict public/edit_role.php to authenticated users with users.role = 1.
+  users whose assigned role contains active permission ID 6.
+- Restrict editing existing roles in public/edit_role.php to authenticated
+  users whose assigned role contains active permission ID 7.
+- Enable role editing links only for users with active permission ID 7.
+- Require active permission ID 5 to display the New Role button and to
+  access or submit public/edit_role.php?new=1. Let MySQL assign the role
+  ID automatically.
 - Use the permissions defined in roles.permissions.
+- Define role-management permission IDs in the Auth class and use
+  Auth::rolePermissions() for the create, read, update and archive checks.
 - Store permission assignments as a JSON array of permissions.pkey values.
 - Display all active permissions in the role editor directly from the
-  permissions table. Permission checkboxes are initially unchecked.
-- Save only the role name and description until permission assignment
-  editing is requested.
+  permissions table. Check the permission IDs assigned in roles.permissions
+  when loading the role editor.
+- Save the role name, description and checked permission IDs together.
+- Validate submitted IDs against the active permissions displayed in the
+  editor. Preserve existing assignments outside the visible choices.
+- Prevent stale permission forms from overwriting newer assignments.
 - Validate the permission structure before granting access.
 - Deny access when a required permission is absent or invalid.
 - Confirm the permission structure and rules before implementing

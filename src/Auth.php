@@ -8,6 +8,54 @@ use RuntimeException;
 
 final class Auth
 {
+    public const USER_CREATE = 1;    
+    public const USER_READ = 2;
+    public const USER_UPDATE = 3;
+    public const USER_ARCHIVE = 4;
+    public const ROLE_CREATE = 5;
+    public const ROLE_READ = 6;
+    public const ROLE_UPDATE = 7;
+    public const ROLE_ARCHIVE = 8;
+    public const ORGANIZATION_CREATE = 9;
+    public const ORGANIZATION_READ = 10;
+    public const ORGANIZATION_UPDATE = 11;
+    public const ORGANIZATION_ARCHIVE = 12;
+    public const SDS_READ = 13;
+    public const RTKINV_READ = 14;
+    public const DOCS_CREATE = 15;
+    public const DOCS_DELETE = 16;
+    public const DOCS_READ = 17;
+    public const CAN_RESET_PASSWORD = 18;
+    public const BUILDING_CREATE = 20;
+    public const BUILDING_UPDATE = 21;
+    public const BUILDING_ARCHIVE = 22;
+    public const ROOM_CREATE = 23;
+    public const ROOM_UPDATE = 24;
+    public const ROOM_ARCHIVE = 25;
+    public const RTKADMIN_READ = 26;
+    public const RTKADMIN_INVENTORY_CREATE = 30;
+    public const RTKADMIN_INVENTORY_UPDATE = 31;
+    public const RTKADMIN_INVENTORY_DELETE = 32;
+    public const RTKADMIN_PRODUCT_CREATE = 33;
+    public const RTKADMIN_PRODUCT_UPDATE = 34;
+    public const RTKADMIN_PRODUCT_DELETE = 35;
+    public const RTKADMIN_MANUFACTURER_CREATE = 36;
+    public const RTKADMIN_MANUFACTURER_UPDATE = 37;
+    public const RTKADMIN_MANUFACTURER_DELETE = 38;
+    public const SDS_LOCATION_READ = 39;
+    public const RTKADMIN_REPORT_READ = 40;
+    public const GENERATE_LABELS = 41;
+    public const PARS_SETTINGS = 42;
+    public const CAN_MASQUERADE = 43;
+    public const RTKADMIN_LABELS = 44;
+    public const LINKS_BUTTON = 50;
+    public const CONTACT_US_BUTTON = 51;
+    public const REPORT_NEW_SUBSTANCE_BUTTON = 52;
+    public const PROCESS_NEW_SUBSTANCE = 53;
+    public const REINVENTORY = 54;
+    public const PUBLIC_REPORT = 55;
+    public const NEW_TAB = 56;
+
     public static function startSession(): void
     {
         header('Cache-Control: no-store');
@@ -57,9 +105,11 @@ final class Auth
             'SELECT `u`.`netid`, `u`.`pid`, `u`.`password`
                FROM `users` AS `u`
                INNER JOIN `organizations` AS `o` ON `o`.`pkey` = `u`.`organization`
+               INNER JOIN `roles` AS `r` ON `r`.`pkey` = `u`.`role`
               WHERE `u`.`netid` = :netid
                 AND `u`.`deleted_at` IS NULL
-                AND `o`.`deleted_at` IS NULL'
+                AND `o`.`deleted_at` IS NULL
+                AND `r`.`deleted_at` IS NULL'
         );
         $statement->execute(['netid' => $netid]);
         $user = $statement->fetch();
@@ -107,7 +157,8 @@ final class Auth
                INNER JOIN `roles` AS `r` ON `r`.`pkey` = `u`.`role`
               WHERE `u`.`netid` = :netid AND `u`.`pid` = :pid
                 AND `u`.`deleted_at` IS NULL
-                AND `o`.`deleted_at` IS NULL'
+                AND `o`.`deleted_at` IS NULL
+                AND `r`.`deleted_at` IS NULL'
         );
         $statement->execute(['netid' => $_SESSION['netid'], 'pid' => $_SESSION['pid']]);
         $user = $statement->fetch();
@@ -122,13 +173,38 @@ final class Auth
         return $user;
     }
 
-    public static function hasRole(array $user, int $role): bool
+    public static function hasPermission(array $user, int $permission): bool
     {
-        return ($user['role'] ?? null) === $role
-            || ($user['role'] ?? null) === (string) $role;
+        if (!is_string($user['permissions'] ?? null)) {
+            return false;
+        }
+
+        try {
+            $ids = array_map('strval', RolePermissions::decode($user['permissions']));
+        } catch (\JsonException | \InvalidArgumentException) {
+            return false;
+        }
+
+        if (!in_array((string) $permission, $ids, true)) {
+            return false;
+        }
+
+        try {
+            $statement = Database::getConnection()->prepare(
+                'SELECT `pkey` FROM `permissions`
+                  WHERE `pkey` = :permission AND `deleted_at` IS NULL'
+            );
+            $statement->execute(['permission' => $permission]);
+            $active = $statement->fetchColumn() !== false;
+            $statement->closeCursor();
+            return $active;
+        } catch (\Throwable) {
+            error_log('Unable to validate role permission.');
+            return false;
+        }
     }
 
-    public static function requireUser(?int $requiredRole = null): array
+    public static function requireUser(?int $requiredPermission = null): array
     {
         try {
             $user = self::currentUser();
@@ -143,12 +219,42 @@ final class Auth
             exit;
         }
 
-        if ($requiredRole !== null && !self::hasRole($user, $requiredRole)) {
+        if ($requiredPermission !== null && !self::hasPermission($user, $requiredPermission)) {
             http_response_code(403);
             exit('Access denied.');
         }
 
         return $user;
+    }
+
+    public static function rolePermissions(array $user): array
+    {
+        return [
+            'create' => self::hasPermission($user, self::ROLE_CREATE),
+            'read' => self::hasPermission($user, self::ROLE_READ),
+            'update' => self::hasPermission($user, self::ROLE_UPDATE),
+            'archive' => self::hasPermission($user, self::ROLE_ARCHIVE),
+        ];
+    }
+
+    public static function userPermissions(array $user): array
+    {
+        return [
+            'create' => self::hasPermission($user, self::USER_CREATE),
+            'read' => self::hasPermission($user, self::USER_READ),
+            'update' => self::hasPermission($user, self::USER_UPDATE),
+            'archive' => self::hasPermission($user, self::USER_ARCHIVE),
+        ];
+    }
+
+    public static function organizationPermissions(array $user): array
+    {
+        return [
+            'create' => self::hasPermission($user, self::ORGANIZATION_CREATE),
+            'read' => self::hasPermission($user, self::ORGANIZATION_READ),
+            'update' => self::hasPermission($user, self::ORGANIZATION_UPDATE),
+            'archive' => self::hasPermission($user, self::ORGANIZATION_ARCHIVE),
+        ];
     }
 
     public static function logout(): void

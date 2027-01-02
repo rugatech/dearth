@@ -36,13 +36,49 @@ final class AuthTest extends TestCase
         self::assertNull(Auth::currentUser());
     }
 
-    public function testRoleCheckRequiresExactRole(): void
+    public function testMissingPermissionIsDeniedEvenForRoleOne(): void
     {
-        self::assertTrue(Auth::hasRole(['role' => 1], 1));
-        self::assertTrue(Auth::hasRole(['role' => '1'], 1));
-        self::assertFalse(Auth::hasRole(['role' => 2], 1));
-        self::assertFalse(Auth::hasRole(['role' => true], 1));
-        self::assertFalse(Auth::hasRole([], 1));
+        self::assertFalse(Auth::hasPermission(['role' => 1, 'permissions' => '[16,60]'], 6));
+        self::assertFalse(Auth::hasPermission(['permissions' => '{}'], 6));
+        self::assertFalse(Auth::hasPermission(['permissions' => 'invalid'], 6));
+        self::assertFalse(Auth::hasPermission([], 6));
+    }
+
+    public function testRolePermissionsUseCentralizedIds(): void
+    {
+        self::assertSame(5, Auth::ROLE_CREATE);
+        self::assertSame(6, Auth::ROLE_READ);
+        self::assertSame(7, Auth::ROLE_UPDATE);
+        self::assertSame(8, Auth::ROLE_ARCHIVE);
+        self::assertSame([
+            'create' => false,
+            'read' => false,
+            'update' => false,
+            'archive' => false,
+        ], Auth::rolePermissions(['permissions' => '[]']));
+    }
+
+    public function testAssignedPermissionMustBeActive(): void
+    {
+        $statement = $this->createMock(PDOStatement::class);
+        $statement->expects(self::exactly(3))->method('execute')->with(['permission' => 6])->willReturn(true);
+        $statement->expects(self::exactly(3))->method('fetchColumn')->willReturnOnConsecutiveCalls(6, '6', false);
+        $statement->expects(self::exactly(3))->method('closeCursor')->willReturn(true);
+
+        $pdo = $this->createMock(PDO::class);
+        $pdo->expects(self::exactly(3))->method('prepare')->with(self::callback(
+            static fn(string $sql): bool => str_contains($sql, '`deleted_at` IS NULL')
+        ))->willReturn($statement);
+
+        $connection = new ReflectionProperty(Database::class, 'connection');
+        $connection->setValue(null, $pdo);
+        try {
+            self::assertTrue(Auth::hasPermission(['role' => 2, 'permissions' => '[6]'], 6));
+            self::assertTrue(Auth::hasPermission(['permissions' => '["6"]'], 6));
+            self::assertFalse(Auth::hasPermission(['permissions' => '[6]'], 6));
+        } finally {
+            $connection->setValue(null, null);
+        }
     }
 
     public function testMissingOrInactiveAccountCannotSignIn(): void

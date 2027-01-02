@@ -29,6 +29,17 @@ final class RolePermissionsTest extends TestCase
         RolePermissions::update([], [1, 2], ['3']);
     }
 
+    public function testUncheckingEveryVisiblePermissionProducesEmptyJsonArray(): void
+    {
+        self::assertSame('[]', json_encode(RolePermissions::update([1, 2], [1, 2], []), JSON_THROW_ON_ERROR));
+    }
+
+    public function testMalformedSubmittedPermissionsAreRejected(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        RolePermissions::update([1], [1, 2], ['1' => ['2']]);
+    }
+
     public function testUnexpectedStoredStructureIsRejected(): void
     {
         $this->expectException(InvalidArgumentException::class);

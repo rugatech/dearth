@@ -36,6 +36,7 @@ CREATE TABLE `roles` (
   `permissions` json NOT NULL,
   `updated_by` varchar(25) NOT NULL,
   `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `deleted_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`pkey`),
   UNIQUE KEY `roles_role_name_unique` (`role_name`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
@@ -70,9 +71,83 @@ CREATE TABLE `permissions` (
   `pkey` int unsigned NOT NULL,
   `short_description` varchar(50) NOT NULL,
   `description` varchar(255) DEFAULT NULL,
+  `card_header` varchar(50) DEFAULT NULL,
+  `sub_card_header` varchar(50) DEFAULT NULL,
+  `checkbox_label` varchar(50) DEFAULT NULL,
   `location` varchar(7) DEFAULT NULL,
   `updated_by` varchar(25) NOT NULL,
   `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   `deleted_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`pkey`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE `buildings` (
+  `pkey` int unsigned NOT NULL AUTO_INCREMENT,
+  `organization` int unsigned NOT NULL,
+  `building_name` varchar(255) NOT NULL,
+  `contact_fname` varchar(100) DEFAULT NULL,
+  `contact_lname` varchar(100) DEFAULT NULL,
+  `contact_email` varchar(50) DEFAULT NULL,
+  `contact_phone` varchar(50) DEFAULT NULL,
+  `contact_title` varchar(50) DEFAULT NULL,
+  `address` text,
+  `city` varchar(100) DEFAULT NULL,
+  `state` char(2) DEFAULT NULL,
+  `zip` varchar(15) DEFAULT NULL,
+  `fax` varchar(15) DEFAULT NULL,
+  `njein` varchar(12) DEFAULT NULL,
+  `siccode` varchar(8) DEFAULT NULL,
+  `naics` varchar(8) DEFAULT NULL,
+  `exposed_employees` int unsigned DEFAULT NULL,
+  `average_employees` int unsigned DEFAULT NULL,
+  `facility_id` varchar(30) DEFAULT NULL,
+  `county_code` varchar(6) DEFAULT NULL,
+  `emergency_phone` varchar(50) DEFAULT NULL,
+  `operations` text,
+  `comments` text 
+  `updated_by` varchar(25) NOT NULL,
+  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `deleted_at` timestamp NULL DEFAULT NULL,
+  `original_pkey` int DEFAULT NULL,
+  PRIMARY KEY (`pkey`),
+  UNIQUE KEY `buildings_organization_building_name_unique` (`organization`,`building_name`),
+  CONSTRAINT `buildings_organization_foreign` FOREIGN KEY (`organization`) REFERENCES `organizations` (`pkey`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE `rooms` (
+  `pkey` int unsigned NOT NULL AUTO_INCREMENT,
+  `building` int unsigned NOT NULL,
+  `room_name` varchar(255)  NOT NULL,
+  `room_comments` text,
+  `updated_by` varchar(25), NOT NULL,
+  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `deleted_at` timestamp NULL DEFAULT NULL,
+  `original_pkey` int DEFAULT NULL,
+  PRIMARY KEY (`pkey`),
+  UNIQUE KEY `rooms_building_room_name_unique` (`building`,`room_name`),
+  KEY `original_pkey` (`original_pkey`),
+  CONSTRAINT `rooms_building_foreign` FOREIGN KEY (`building`) REFERENCES `buildings` (`pkey`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE `settings` (
+  `pkey` int unsigned NOT NULL,
+  `contact_name` varchar(75) DEFAULT NULL,
+  `contact_phone` varchar(50) DEFAULT NULL,
+  `contact_email` varchar(75) DEFAULT NULL,
+  `doh_start_date` date DEFAULT NULL,
+  `doh_end_date` date DEFAULT NULL,
+  `updated_by` varchar(25) NOT NULL,
+  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `state_rtk_user` varchar(15) DEFAULT NULL,
+  `state_rtk_password` varchar(50) DEFAULT NULL,
+  `state_rtk_year` mediumint DEFAULT NULL,
+  PRIMARY KEY (`pkey`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE `links` (
+  `pkey` int unsigned NOT NULL,
+  `html_link` varchar(255) DEFAULT NULL,
+  `link_text` varchar(255) DEFAULT NULL,
+  `deleted_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`pkey`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
