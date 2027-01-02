@@ -243,7 +243,14 @@ final class Auth
             exit('Access denied.');
         }
 
-        $method = Request::requireMethod('GET', 'POST');
+        $allowed = ['GET', 'POST'];
+        $method = $_SERVER['REQUEST_METHOD'] ?? '';
+        if (!in_array($method, $allowed, true)) {
+            header('Allow: ' . implode(', ', $allowed));
+            http_response_code(405);
+            exit;
+        }
+       
         if ($method === 'POST' && (!$canSave || !self::validCsrfToken($_POST['csrf_token'] ?? null))) {
             http_response_code(403);
             exit('Access denied.');
