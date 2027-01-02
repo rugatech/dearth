@@ -16,6 +16,11 @@ final class Template
         require dirname(__DIR__) . '/templates/footer.php';
     }
 
+    public static function rtkNavigation(): void
+    {
+        require dirname(__DIR__) . '/templates/rtk-navigation.php';
+    }
+
     public static function table(string $label, array $columns, array $records, int $defaultSort, ?\Closure $rowLink = null): void
     {
         require dirname(__DIR__) . '/templates/table.php';

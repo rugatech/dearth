@@ -101,6 +101,14 @@
   Reject unauthorized building POST requests before processing form data.
 - Require Auth::PARS_SETTINGS for the Settings navigation link and all
   requests to public/settings.php. Require a valid CSRF token for updates.
+- Require Auth::RTKADMIN_READ for the manufacturer listing and editor.
+  Require Auth::RTKADMIN_MANUFACTURER_CREATE for creation and
+  Auth::RTKADMIN_MANUFACTURER_UPDATE for saving existing manufacturers.
+  Require a valid CSRF token for both operations and permit read-only viewing.
+- Require Auth::RTKADMIN_READ for the product listing and editor, with
+  Auth::RTKADMIN_PRODUCT_CREATE for creation and Auth::RTKADMIN_PRODUCT_UPDATE
+  for saving existing products. Require CSRF validation and an active
+  manufacturer for updates. Load product and manufacturer search results on demand.
 - Update the sole settings record using its database primary key. Display
   the State RTK password as an editable text field to authorized users.
 - Use public/edit_room.php for room creation and editing within an active

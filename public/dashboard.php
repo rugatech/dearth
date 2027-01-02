@@ -52,7 +52,11 @@ Template::header('Dynamic Engineering | Dashboard', authenticated: true, user: $
         <div class="row row-cols-1 row-cols-md-2 g-3">
             <?php foreach ($buttons as $label => $icon): ?>
                 <div class="col">
-                    <?php if ($label === 'Links'): ?>
+                    <?php if ($label === 'Right-To-Know'): ?>
+                        <a href="/rtk/rtk.php" class="btn btn-primary btn-lg w-100 h-100 py-3 fw-semibold">
+                            <i class="fa-solid fa-flask fa-fw me-2" aria-hidden="true"></i>Right-To-Know
+                        </a>
+                    <?php elseif ($label === 'Links'): ?>
                         <a href="/links.php" class="btn btn-primary btn-lg w-100 h-100 py-3 fw-semibold">
                             <i class="fa-solid fa-link fa-fw me-2" aria-hidden="true"></i>Links
                         </a>

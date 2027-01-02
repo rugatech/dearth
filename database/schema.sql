@@ -151,3 +151,92 @@ CREATE TABLE `links` (
   `deleted_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`pkey`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE `manufacturers` (
+  `pkey` int unsigned NOT NULL AUTO_INCREMENT,
+  `manufacturer_name` varchar(255) NOT NULL,
+  `address` text,
+  `updated_by` varchar(25) NOT NULL,
+  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `deleted_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`pkey`),
+  UNIQUE KEY `manufacturers_manufacturer_name_unique` (`manufacturer_name`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE `rtk_chemicals` (
+  `substance` char(4) DEFAULT NULL,
+  `chemical` varchar(255) DEFAULT NULL,
+  `cas` varchar(25) DEFAULT NULL,
+  `dot` char(4) DEFAULT NULL,
+  `health_codes` varchar(50) DEFAULT NULL,
+  `full_health_codes` varchar(50) DEFAULT NULL,
+  `source` varchar(50) DEFAULT NULL,
+  `threshold` mediumint DEFAULT NULL,
+  KEY `cas` (`cas`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE `rtk_container_codes` (
+  `pkey` char(2) NOT NULL,
+  `container` varchar(50) NOT NULL,
+  PRIMARY KEY (`pkey`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE `rtk_inventory_codes` (
+  `pkey` char(2) NOT NULL,
+  `inventory_range` varchar(25) NOT NULL,
+  PRIMARY KEY (`pkey`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE `rtk_mixture_codes` (
+  `pkey` char(2) NOT NULL,
+  `mixture` varchar(50) NOT NULL,
+  `labels_order` tinyint DEFAULT NULL,
+  PRIMARY KEY (`pkey`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE `rtk_storage_codes` (
+  `pkey` char(2) NOT NULL,
+  `storage` varchar(75) NOT NULL,
+  `storage_type` char(1) NOT NULL,
+  `shortname` varchar(50) NOT NULL,
+  PRIMARY KEY (`pkey`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE `products` (
+  `pkey` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `product_name` VARCHAR(255) NOT NULL,
+  `no_msds` TINYINT UNSIGNED NOT NULL,
+  `non_hazardous` ENUM('Y','N')  NOT NULL DEFAULT 'N',
+  `manufacturer` INT UNSIGNED NOT NULL,
+  `msds` VARCHAR(255) DEFAULT '',
+  `msds_update_year` MEDIUMINT UNSIGNED DEFAULT NULL,
+  `use_code` INT UNSIGNED NOT NULL,
+  `sds` VARCHAR(255)  DEFAULT '',
+  `msds_found` CHAR(1) DEFAULT 'N',
+  `sds_found` CHAR(1) DEFAULT 'N',
+  `sds_searched` TIMESTAMP NULL DEFAULT NULL,
+  `msds_searched` TIMESTAMP NULL DEFAULT NULL,
+  `updated_by` VARCHAR(25) NOT NULL,
+  `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `deleted_at` TIMESTAMP NULL DEFAULT NULL,
+  PRIMARY KEY (`pkey`),
+  KEY `manufacturer` (`manufacturer`),
+  KEY `use_code` (`use_code`),
+  KEY `no_msds` (`no_msds`),
+  CONSTRAINT `products_ibfk_1` FOREIGN KEY (`manufacturer`) REFERENCES `manufacturers` (`pkey`),
+  CONSTRAINT `products_ibfk_2` FOREIGN KEY (`use_code`) REFERENCES `rtk_uses` (`pkey`),
+  CONSTRAINT `products_ibfk_3` FOREIGN KEY (`no_msds`) REFERENCES `no_msds` (`pkey`)
+) ENGINE=INNODB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE `no_msds` (
+  `pkey` TINYINT UNSIGNED NOT NULL,
+  `reason` VARCHAR(50) DEFAULT NULL,
+  PRIMARY KEY (`pkey`)
+) ENGINE=INNODB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE `rtk_uses` (
+  `pkey` int unsigned NOT NULL AUTO_INCREMENT,
+  `use_text` varchar(75) NOT NULL,
+  `state_text` varchar(75)  DEFAULT NULL,
+  PRIMARY KEY (`pkey`)
+) ENGINE=InnoDB AUTO_INCREMENT=36 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;

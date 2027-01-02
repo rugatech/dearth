@@ -21,6 +21,7 @@ body { background: #f4f6f7; color: #243747; }
 }
 .support-link { color: #00696f; }
 .portal-nav { background: var(--dynamic-blue); }
+.rtk-nav { background: var(--dynamic-teal); }
 .portal-nav .nav-link {
     color: white;
     font-weight: 600;
